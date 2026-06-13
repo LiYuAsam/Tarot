@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/data/tarotcards.ts","./src/data/tarotspreads.ts","./src/pages/carddetail/carddetailpage.tsx","./src/pages/carddraw/drawpage.tsx","./src/pages/cardwiki/cardwikipage.tsx","./src/pages/home/homepage.tsx","./src/utils/tarotdraw.ts"],"version":"6.0.3"}

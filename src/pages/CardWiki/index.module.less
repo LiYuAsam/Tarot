@@ -1,0 +1,89 @@
+@import '../../styles/tokens.less';
+
+.page {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.header h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2.2rem, 7vw, 4.6rem);
+  line-height: 0.95;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: @gold;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.textLink {
+  color: @gold;
+  font-weight: 700;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 18px;
+}
+
+.cardTile {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cardTile img {
+  width: 100%;
+  aspect-ratio: 0.58;
+  border: 1px solid @line;
+  border-radius: 8px;
+  object-fit: cover;
+  background: @surface;
+}
+
+.cardTile strong,
+.cardTile span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardTile strong {
+  color: @text;
+}
+
+.cardTile span {
+  color: @dim;
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 22px;
+  }
+
+  .header {
+    display: grid;
+  }
+}

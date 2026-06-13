@@ -1,0 +1,27 @@
+{
+  "name": "tarot",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:web",
+    "build:web": "tsc -b && vite build",
+    "build:extension": "npm --prefix build/extension run build",
+    "package:extension": "npm --prefix build/extension run package",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "less": "latest",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router-dom": "^7.17.0",
+    "react-zoom-pan-pinch": "^4.0.3",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}

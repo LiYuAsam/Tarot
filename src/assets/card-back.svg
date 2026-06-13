@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 440" role="img" aria-label="Tarot card back">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#241a33" />
+      <stop offset="55%" stop-color="#12121f" />
+      <stop offset="100%" stop-color="#332013" />
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#d7b56d" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#d7b56d" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#d7b56d" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="260" height="440" rx="20" fill="url(#bg)" />
+  <rect x="13" y="13" width="234" height="414" rx="16" fill="none" stroke="#d7b56d" stroke-width="3" />
+  <rect x="28" y="28" width="204" height="384" rx="12" fill="none" stroke="#8f6f34" stroke-width="1.5" />
+  <circle cx="130" cy="220" r="112" fill="url(#halo)" />
+  <circle cx="130" cy="220" r="66" fill="none" stroke="#d7b56d" stroke-width="2" />
+  <circle cx="130" cy="220" r="36" fill="none" stroke="#d7b56d" stroke-width="1.5" />
+  <path d="M130 107 L142 194 L229 220 L142 246 L130 333 L118 246 L31 220 L118 194 Z" fill="none" stroke="#f4efe7" stroke-width="2" stroke-linejoin="round" />
+  <path d="M130 155 L148 220 L130 285 L112 220 Z" fill="#d7b56d" fill-opacity="0.85" />
+  <path d="M65 92 C93 78 114 78 130 92 C146 78 167 78 195 92" fill="none" stroke="#8f6f34" stroke-width="2" />
+  <path d="M65 348 C93 362 114 362 130 348 C146 362 167 362 195 348" fill="none" stroke="#8f6f34" stroke-width="2" />
+  <g fill="#f4efe7">
+    <circle cx="62" cy="62" r="3" />
+    <circle cx="198" cy="62" r="3" />
+    <circle cx="62" cy="378" r="3" />
+    <circle cx="198" cy="378" r="3" />
+    <circle cx="130" cy="62" r="2.5" />
+    <circle cx="130" cy="378" r="2.5" />
+  </g>
+</svg>
