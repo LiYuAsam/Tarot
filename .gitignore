@@ -1,5 +1,10 @@
 node_modules
 dist
+build/extension/node_modules
+build/extension/out
+build/extension/web
+*.vsix
+*.tsbuildinfo
 .env
 .env.local
 npm-debug.log*
