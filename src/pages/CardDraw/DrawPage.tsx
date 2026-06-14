@@ -3,8 +3,11 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom';
 import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch';
 import cardBackUrl from '../../assets/card-back.svg';
-import { tarotSpreads, type SpreadDefinition, type SpreadPosition } from '../../data/tarotSpreads.ts';
+import { findTarotCard } from '../../data/tarotCards.ts';
+import { findTarotSpread, tarotSpreads, type SpreadDefinition, type SpreadPosition } from '../../data/tarotSpreads.ts';
+import type { DrawPageRequest, TarotReadingRecord } from '../../types/tarotReading.ts';
 import { buildInterpretationPrompt, createShuffledDeck, type DeckCard, type DrawnCard } from '../../utils/tarotDraw.ts';
+import { isVsCodeWebview, postVsCodeMessage } from '../../utils/vscode.ts';
 import styles from './index.module.less';
 
 const defaultSpread = tarotSpreads[0];
@@ -80,7 +83,29 @@ function CanvasControls() {
   );
 }
 
-export default function DrawPage() {
+function DeckControls() {
+  const { resetTransform, zoomIn, zoomOut } = useControls();
+
+  return (
+    <div className={styles.deckToolbar}>
+      <button type="button" onClick={() => zoomOut(0.12)}>
+        -
+      </button>
+      <button type="button" onClick={() => zoomIn(0.12)}>
+        +
+      </button>
+      <button type="button" onClick={() => resetTransform()}>
+        复位
+      </button>
+    </div>
+  );
+}
+
+interface DrawPageProps {
+  drawRequest: DrawPageRequest | null;
+}
+
+export default function DrawPage({ drawRequest }: DrawPageProps) {
   const [question, setQuestion] = useState('');
   const [selectedSpreadId, setSelectedSpreadId] = useState<SpreadDefinition['id']>(defaultSpread.id);
   const [deck, setDeck] = useState<DeckCard[]>(() => createShuffledDeck());
@@ -88,6 +113,7 @@ export default function DrawPage() {
   const [copyStatus, setCopyStatus] = useState('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<DrawnCard | null>(null);
+  const [currentReadingId, setCurrentReadingId] = useState<string | null>(null);
   const deckDrawerRef = useRef<HTMLElement | null>(null);
   const drawButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -121,6 +147,37 @@ export default function DrawPage() {
     return () => document.removeEventListener('pointerdown', handleDocumentPointerDown);
   }, [isDrawerOpen]);
 
+  useEffect(() => {
+    if (!drawRequest) {
+      return;
+    }
+
+    if (drawRequest.kind === 'new') {
+      setQuestion('');
+      setCurrentReadingId(null);
+      resetDraw(defaultSpread.id);
+      return;
+    }
+
+    restoreReading(drawRequest.record);
+  }, [drawRequest]);
+
+  useEffect(() => {
+    if (!isComplete || !isVsCodeWebview()) {
+      return;
+    }
+
+    const readingId = currentReadingId ?? crypto.randomUUID();
+    if (!currentReadingId) {
+      setCurrentReadingId(readingId);
+    }
+
+    postVsCodeMessage({
+      type: 'saveReading',
+      record: buildReadingRecord(readingId),
+    });
+  }, [currentReadingId, drawnCards, isComplete, question, selectedSpread]);
+
   function resetDraw(nextSpreadId = selectedSpreadId) {
     setSelectedSpreadId(nextSpreadId);
     setDeck(createShuffledDeck());
@@ -128,6 +185,7 @@ export default function DrawPage() {
     setCopyStatus('');
     setIsDrawerOpen(false);
     setSelectedDetail(null);
+    setCurrentReadingId(null);
   }
 
   function handleSpreadChange(nextSpreadId: SpreadDefinition['id']) {
@@ -164,10 +222,57 @@ export default function DrawPage() {
 
     try {
       await navigator.clipboard.writeText(interpretationPrompt);
-      setCopyStatus('已复制解析提示词');
+      setCopyStatus('已复制解读提示词');
     } catch {
-      setCopyStatus('复制失败，请手动选中文本复制');
+      setCopyStatus('复制失败，请手动选择文本复制');
     }
+  }
+
+  function buildReadingRecord(readingId: string): TarotReadingRecord {
+    return {
+      id: readingId,
+      createdAt: new Date().toISOString(),
+      question: question.trim(),
+      spreadId: selectedSpread.id,
+      spreadName: selectedSpread.name,
+      cards: drawnCards.map((drawnCard) => ({
+        cardId: drawnCard.card.id,
+        cardName: drawnCard.card.name,
+        positionId: drawnCard.position.id,
+        positionName: drawnCard.position.name,
+        orientation: drawnCard.orientation,
+      })),
+    };
+  }
+
+  function restoreReading(record: TarotReadingRecord) {
+    const spread = findTarotSpread(record.spreadId);
+    const nextDrawnCards = record.cards
+      .map((savedCard, index) => {
+        const card = findTarotCard(savedCard.cardId);
+        const position =
+          spread.positions.find((candidate) => candidate.id === savedCard.positionId) ?? spread.positions[index];
+
+        if (!card || !position) {
+          return null;
+        }
+
+        return {
+          card,
+          position,
+          orientation: savedCard.orientation,
+        } satisfies DrawnCard;
+      })
+      .filter((card): card is DrawnCard => card !== null);
+
+    setQuestion(record.question);
+    setSelectedSpreadId(spread.id);
+    setDrawnCards(nextDrawnCards);
+    setDeck(createShuffledDeck().filter((deckCard) => !record.cards.some((card) => card.cardId === deckCard.card.id)));
+    setCopyStatus('');
+    setIsDrawerOpen(false);
+    setSelectedDetail(null);
+    setCurrentReadingId(record.id);
   }
 
   return (
@@ -205,7 +310,7 @@ export default function DrawPage() {
           <p className={styles.spreadDescription}>{selectedSpread.description}</p>
         </section>
 
-        <section className={styles.promptPanel} aria-label="AI 解析提示词">
+        <section className={styles.promptPanel} aria-label="AI 解读提示词">
           <div className={styles.promptHeader}>
             <h2>AI 提示词</h2>
             <button className={styles.iconButton} type="button" disabled={!isComplete} onClick={handleCopyPrompt}>
@@ -218,7 +323,7 @@ export default function DrawPage() {
               {copyStatus ? <p className={styles.copyStatus}>{copyStatus}</p> : null}
             </>
           ) : (
-            <p className={styles.promptEmpty}>抽完整个牌阵后，这里会生成可复制给 AI 的解析提示词。</p>
+            <p className={styles.promptEmpty}>抽完整个牌阵后，这里会生成可复制给 AI 的解读提示词。</p>
           )}
         </section>
       </aside>
@@ -242,8 +347,8 @@ export default function DrawPage() {
           <div className={styles.drawGuide}>
             <div>
               <p className={styles.eyebrow}>{isComplete ? 'Complete' : 'Next Card'}</p>
-              <h2>{isComplete ? '牌阵已完成' : `请抽取「${nextPosition.name}」`}</h2>
-              <p>{isComplete ? '提示词已经在左侧生成，可以复制给 AI 解读。' : nextPosition.hint}</p>
+              <h2>{isComplete ? '牌阵已完成' : `请抽取「${nextPosition?.name ?? ''}」`}</h2>
+              <p>{isComplete ? '提示词已经在左侧生成，可以复制给 AI 解读。' : nextPosition?.hint}</p>
             </div>
             <div className={styles.tableActions}>
               <button
@@ -373,19 +478,36 @@ export default function DrawPage() {
               <X size={18} />
             </button>
           </div>
-          <div className={styles.deckCircle}>
-            {deck.map((deckCard, index) => (
-              <button
-                aria-label={`抽取第 ${index + 1} 张隐藏牌`}
-                className={styles.deckCard}
-                key={deckCard.id}
-                style={getDeckCardStyle(index, deck.length)}
-                type="button"
-                onClick={() => handleSelectCard(deckCard)}
-              >
-                <img src={cardBackUrl} alt="" />
-              </button>
-            ))}
+
+          <div className={styles.deckCanvasShell}>
+            <TransformWrapper
+              centerOnInit
+              doubleClick={{ disabled: true }}
+              initialScale={1}
+              limitToBounds={false}
+              maxScale={1.35}
+              minScale={0.72}
+              panning={{ disabled: false }}
+              wheel={{ step: 0.06 }}
+            >
+              <DeckControls />
+              <TransformComponent contentClass={styles.deckContent} wrapperClass={styles.deckViewport}>
+                <div className={styles.deckCircle}>
+                  {deck.map((deckCard, index) => (
+                    <button
+                      aria-label={`抽取第 ${index + 1} 张隐藏牌`}
+                      className={styles.deckCard}
+                      key={deckCard.id}
+                      style={getDeckCardStyle(index, deck.length)}
+                      type="button"
+                      onClick={() => handleSelectCard(deckCard)}
+                    >
+                      <img src={cardBackUrl} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </TransformComponent>
+            </TransformWrapper>
           </div>
         </section>
       </section>

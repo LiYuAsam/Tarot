@@ -1,0 +1,87 @@
+{
+  "name": "tarot-vscode-extension",
+  "displayName": "Tarot",
+  "description": "Open the Tarot app inside VS Code.",
+  "version": "0.1.0",
+  "author": "LiYuAsam",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:LiYuAsam/Tarot.git"
+  },
+  "homepage": "https://github.com/LiYuAsam/Tarot",
+  "bugs": {
+    "url": "https://github.com/LiYuAsam/Tarot/issues"
+  },
+  "publisher": "liyuasam",
+  "icon": "media/tarot-icon.png",
+  "galleryBanner": {
+    "color": "#15131a",
+    "theme": "dark"
+  },
+  "keywords": [
+    "tarot",
+    "cards",
+    "fortune",
+    "reading",
+    "webview"
+  ],
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:tarot.open",
+    "onView:tarotSidebar.welcome"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tarot.open",
+        "title": "Tarot: Open Tarot"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tarot",
+          "title": "Tarot",
+          "icon": "media/tarot-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "tarot": [
+        {
+          "type": "webview",
+          "id": "tarotSidebar.welcome",
+          "name": "Tarot"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p ./tsconfig.json",
+    "prepare:webview": "node ./scripts/prepare-webview.mjs",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.6.1",
+    "typescript": "^5.8.3"
+  },
+  "files": [
+    "out/**",
+    "dist/**",
+    "media/**",
+    "package.json",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ]
+}

@@ -302,6 +302,38 @@
   font-weight: 800;
 }
 
+.deckCanvasShell {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.deckToolbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid @muted-line;
+  border-radius: 8px;
+  padding: 5px;
+  background: rgba(24, 21, 32, 0.9);
+}
+
+.deckToolbar button {
+  min-width: 28px;
+  height: 28px;
+  border: 1px solid @muted-line;
+  border-radius: 6px;
+  background: transparent;
+  color: @text;
+  cursor: pointer;
+  font-weight: 800;
+}
+
 .canvasViewport {
   position: relative;
   width: 100% !important;
@@ -698,14 +730,37 @@
 
 .deckCircle {
   position: relative;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 8px;
+  width: 1120px;
+  height: 100%;
+  min-height: 280px;
   background:
     radial-gradient(ellipse at 50% 48%, fade(@gold, 9%) 0 18%, transparent 45%),
     linear-gradient(90deg, fade(@gold, 4%) 1px, transparent 1px),
     linear-gradient(0deg, fade(@gold, 4%) 1px, transparent 1px);
   background-size: auto, 38px 38px, 38px 38px;
+}
+
+.deckViewport {
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: grab;
+  background:
+    radial-gradient(ellipse at 50% 48%, fade(@gold, 9%) 0 18%, transparent 45%),
+    linear-gradient(90deg, fade(@gold, 4%) 1px, transparent 1px),
+    linear-gradient(0deg, fade(@gold, 4%) 1px, transparent 1px);
+  background-size: auto, 38px 38px, 38px 38px;
+}
+
+.deckContent {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: 100%;
+  min-height: 100%;
 }
 
 .deckCard {
