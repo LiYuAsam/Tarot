@@ -118,3 +118,30 @@ Tarot: Open Tarot
 ## License
 
 MIT
+
+## GitHub Pages
+
+项目根目录下已经添加了 GitHub Pages 自动部署工作流：
+
+```text
+.github/workflows/deploy-pages.yml
+```
+
+首次启用时，在 GitHub 仓库里完成下面几步：
+
+1. 打开 `Settings -> Pages`
+2. 把 `Source` 切换为 `GitHub Actions`
+3. 推送一次 `main` 分支，等待 Actions 构建并发布
+
+如果仓库地址保持为 `https://github.com/LiYuAsam/Tarot`，默认页面地址通常是：
+
+```text
+https://liyuasam.github.io/Tarot/
+```
+
+本地手动构建前，如果 Node 通过 `nvm` 管理，先执行：
+
+```bash
+nvm use 24.14.1
+npm run build
+```
